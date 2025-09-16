@@ -1,5 +1,8 @@
 package com.example.profilecard
 
+import kotlinx.serialization.Serializable
+
+@Serializable
 data class UserProfile(val name : String, val status: Boolean, val icon: String)
 
 val userProfileList = arrayListOf(

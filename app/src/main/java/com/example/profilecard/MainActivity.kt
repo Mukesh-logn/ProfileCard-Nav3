@@ -37,9 +37,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.navigation3.runtime.NavBackStack
 import coil3.compose.AsyncImage
 import com.example.profilecard.ui.theme.MyTheme
 import com.example.profilecard.ui.theme.lightGreen
@@ -51,121 +51,11 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             MyTheme {
-                MainScreen()
+                UsersApplication()
             }
         }
     }
 }
 
-@Composable
-fun MainScreen(
-    modifier: Modifier = Modifier,
-    userProfiles: ArrayList<UserProfile> = userProfileList,
-) {
-    Scaffold(topBar = { AppBar(modifier) }, modifier = modifier) { innerPadding ->
-        Surface(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-        ) {
-            LazyColumn {
-                items(userProfiles) { userProfile ->
-                    ProfileCard(userProfile)
-                }
-            }
-        }
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun AppBar(modifier: Modifier = Modifier) {
-    TopAppBar(
-        navigationIcon = {
-            Icon(
-                Icons.Default.Home,
-                contentDescription = "home",
-                modifier = modifier.padding(horizontal = 12.dp),
-            )
-        },
-        title = { Text("Messaging Contact") },
-        colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.primary),
-        modifier = modifier.wrapContentSize()
-    )
-}
 
 
-@Composable
-fun ProfileCard(userProfile: UserProfile, modifier: Modifier = Modifier) {
-    Card(
-        elevation = CardDefaults.elevatedCardElevation(8.dp),
-        colors = CardDefaults.elevatedCardColors(),
-        shape = shapes.medium,
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(top = 8.dp, bottom = 8.dp, start = 16.dp, end = 16.dp)
-            .wrapContentHeight(align = Alignment.Top)
-    ) {
-        Row(
-            modifier = modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.Start
-        ) {
-            ProfilePicture(userProfile, modifier)
-            ProfileContent(userProfile, modifier)
-        }
-    }
-}
-
-
-@Composable
-fun ProfileContent(userProfile: UserProfile, modifier: Modifier = Modifier) {
-    Column(
-        modifier = modifier
-            .padding(8.dp)
-            .fillMaxWidth()
-    ) {
-        Text(
-            userProfile.name,
-            style = MaterialTheme.typography.headlineSmall,
-            color = if (userProfile.status) Color.Black.copy(alpha = 1f) else Color.Black.copy(alpha = .5f)
-        )
-        val localTextAlpha = compositionLocalOf { 1f }
-        CompositionLocalProvider(localTextAlpha provides 0.5f) {
-            Text(
-                if (userProfile.status) "Active Now" else "Offline",
-                style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.alpha(localTextAlpha.current)
-            )
-        }
-    }
-}
-
-@Composable
-fun ProfilePicture(userProfile: UserProfile, modifier: Modifier = Modifier) {
-    Card(
-        shape = CircleShape,
-        border = BorderStroke(
-            width = 2.dp,
-            color = if (userProfile.status) lightGreen else Color.Red
-        ),
-        elevation = CardDefaults.elevatedCardElevation(8.dp),
-        modifier = modifier.padding(16.dp),
-    ) {
-        AsyncImage(
-            model = userProfile.icon, // can be a URL or local resource id
-            contentDescription = "Profile Image",
-            contentScale = ContentScale.Crop,
-            modifier = modifier.size(70.dp)
-        )
-    }
-
-}
-
-@Preview(showBackground = true)
-@Composable
-fun GreetingPreview() {
-    MyTheme {
-        MainScreen()
-    }
-}
